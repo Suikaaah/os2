@@ -63,7 +63,8 @@ On top of stock Silverblue:
   so hardware and patent-encumbered codecs work.
 
 The NVIDIA variant additionally builds `nvidia-kmod` against the image's exact
-kernel and blacklists `nouveau` and `nova_core`.
+kernel, blacklists `nouveau` and `nova_core`, and carries `nvidia-smi` (from
+`xorg-x11-drv-nvidia-cuda`, held at the driver's version).
 
 ## Installing
 
@@ -206,7 +207,7 @@ Containerfile           the main image
 Containerfile.nvidia    the NVIDIA variant, built from the main image
 build/base.sh           repositories, packages and desktop defaults for the main image
 build/nvidia-kmod.sh    builds nvidia-kmod against the image's kernel
-build/nvidia.sh         installs the built driver and blacklists nouveau and nova_core
+build/nvidia.sh         installs the built driver and nvidia-smi, blacklists nouveau and nova_core
 .github/workflows/build.yml
                         nightly build, rechunk, push and sign
 ```
