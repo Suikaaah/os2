@@ -23,7 +23,7 @@ dnf copr enable alternateved/keyd
 dnf copr enable scottames/ghostty
 
 # Flathub
-curl -o /etc/flatpak/remotes.d/flathub.flatpakrepo \
+curl -fsSL -o /etc/flatpak/remotes.d/flathub.flatpakrepo \
     https://dl.flathub.org/repo/flathub.flatpakrepo
 
 # Packages

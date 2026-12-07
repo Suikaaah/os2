@@ -1,7 +1,5 @@
 # os2
 
-Shout out to Xiu
-
 [![Build and Push the Container Images](https://github.com/Suikaaah/os2/actions/workflows/build.yml/badge.svg)](https://github.com/Suikaaah/os2/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -19,14 +17,14 @@ after every install.
 | Image | Pull from | Use it when |
 | --- | --- | --- |
 | `os2` | `ghcr.io/suikaaah/os2` | You use Intel or AMD graphics. |
-| `os2-nvidia` | `ghcr.io/suikaaah/os2-nvidia` | You have an NVIDIA card and want the proprietary driver. |
+| `os2-nvidia` | `ghcr.io/suikaaah/os2-nvidia` | You have an NVIDIA card, want the proprietary driver, and can [turn Secure Boot off](#secure-boot-and-the-nvidia-variant). |
 
 Every build publishes two tags:
 
 | Tag | Example | What it is for |
 | --- | --- | --- |
 | `latest` | `latest` | What you normally want — follows the nightly build. |
-| Build date | `2026-08-01` | Pin to, or roll back to, a particular day's build. |
+| Build date | `2026-12-01` | Pin to, or roll back to, a particular day's build. |
 
 A dated tag is the UTC day the build ran, so it names the last build of that
 day: pushing to `main` on a day the nightly already ran moves the tag onto the
@@ -81,7 +79,8 @@ sudo systemctl reboot
 ```
 
 For the NVIDIA variant, use `ghcr.io/suikaaah/os2-nvidia:latest`
-instead.
+instead, and read [Secure Boot and the NVIDIA variant](#secure-boot-and-the-nvidia-variant)
+first.
 
 On a system that already ships `bootc`, this is equivalent:
 
@@ -93,6 +92,27 @@ sudo systemctl reboot
 If you are not on an atomic Fedora desktop yet, install
 [Fedora Silverblue](https://fedoraproject.org/atomic-desktops/silverblue/) first
 and then rebase.
+
+### Secure Boot and the NVIDIA variant
+
+> [!IMPORTANT]
+> The NVIDIA variant needs Secure Boot turned off.
+
+The NVIDIA kernel module is built in CI and is not signed with any key your
+firmware trusts. With Secure Boot on, the kernel refuses to load it, and because
+`nouveau` and `nova_core` are blacklisted as well, the card is left with no
+driver at all. A machine whose only GPU is the NVIDIA card falls back to a basic
+framebuffer with software rendering.
+
+Check before you rebase:
+
+```sh
+mokutil --sb-state
+```
+
+If it prints `SecureBoot enabled`, turn Secure Boot off in your firmware
+settings first. If you have already rebased with it on, the previous deployment
+is still in the GRUB menu; see [Rolling back](#rolling-back).
 
 ## Updating
 
@@ -130,10 +150,11 @@ sudo systemctl reboot
 Replace `45` with the release the image was built from (`FEDORA_VERSION` in the
 `Containerfile`).
 
-To follow one day's build rather than `latest`, rebase onto a dated tag:
+To follow one day's build rather than `latest`, rebase onto a dated tag from the
+[package page](https://github.com/Suikaaah/os2/pkgs/container/os2):
 
 ```sh
-sudo rpm-ostree rebase ostree-unverified-registry:ghcr.io/suikaaah/os2:2026-08-01
+sudo rpm-ostree rebase ostree-unverified-registry:ghcr.io/suikaaah/os2:YYYY-MM-DD
 ```
 
 ## Verifying the images
@@ -213,6 +234,10 @@ build/nvidia.sh         installs the built driver and nvidia-smi, blacklists nou
 ```
 
 Changing what the image contains almost always means editing `build/base.sh`.
+
+## Acknowledgements
+
+Shout out to Xiu
 
 ## License
 
