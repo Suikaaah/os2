@@ -61,8 +61,11 @@ On top of stock Silverblue:
   so hardware and patent-encumbered codecs work.
 
 The NVIDIA variant additionally builds `nvidia-kmod` against the image's exact
-kernel, blacklists `nouveau` and `nova_core`, and carries `nvidia-smi` (from
-`xorg-x11-drv-nvidia-cuda`, held at the driver's version).
+kernel, blacklists `nouveau` and `nova_core`, carries `nvidia-smi` (from
+`xorg-x11-drv-nvidia-cuda`, held at the driver's version), and installs the
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/)
+(with `nvidia-cdi-refresh` enabled for automatic CDI generation and
+`no-cgroups = true` for rootless Podman).
 
 ## Installing
 
@@ -228,7 +231,7 @@ Containerfile           the main image
 Containerfile.nvidia    the NVIDIA variant, built from the main image
 build/base.sh           repositories, packages and desktop defaults for the main image
 build/nvidia-kmod.sh    builds nvidia-kmod against the image's kernel
-build/nvidia.sh         installs the built driver and nvidia-smi, blacklists nouveau and nova_core
+build/nvidia.sh         installs the built driver, nvidia-smi, and NVIDIA Container Toolkit; blacklists nouveau and nova_core
 .github/workflows/build.yml
                         nightly build, rechunk, push and sign
 ```
